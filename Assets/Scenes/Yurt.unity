@@ -19049,7 +19049,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "KYK G\xFCvenlik Sim\xFClat\xF6r\xFC"
+  m_Text: "Yurt G\xFCvenli\u011Fi Simulator"
 --- !u!1 &1284625360
 GameObject:
   m_ObjectHideFlags: 0

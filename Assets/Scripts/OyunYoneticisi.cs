@@ -123,12 +123,12 @@ public class OyunYoneticisi : MonoBehaviour
         if (PlayerPrefs.HasKey("kayitGece"))
         {
             string gun = Gunler[PlayerPrefs.GetInt("kayitGece")];
-            ArayuzYoneticisi.Instance.EkranGoster("KYK Güvenlik Simülatörü", metin,
+            ArayuzYoneticisi.Instance.EkranGoster("Yurt Güvenliği Simulator", metin,
                 "Devam et: " + gun + " gecesi", DevamEt, "Yeni hafta", YeniOyun);
         }
         else
         {
-            ArayuzYoneticisi.Instance.EkranGoster("KYK Güvenlik Simülatörü", metin, "Vardiyaya başla", YeniOyun);
+            ArayuzYoneticisi.Instance.EkranGoster("Yurt Güvenliği Simulator", metin, "Vardiyaya başla", YeniOyun);
         }
     }
 

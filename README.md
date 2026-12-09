@@ -1,6 +1,6 @@
-# KYK Güvenlik Simülatörü
+# Yurt Güvenliği Simulator
 
-KYK yurdunda gece güvenlik görevlisi olarak 22:00–06:00 vardiyasını çıkarmaya çalıştığın 2D kuşbakışı bir oyun.
+Yurtta gece güvenlik görevlisi olarak 22:00–06:00 vardiyasını çıkarmaya çalıştığın 2D kuşbakışı bir oyun.
 
 Yurtta olaylar çıkar (odada tost makinesi, koridorda maç, duvardan atlayan öğrenci, misafir, sigara, çamaşır). Her olayda karar verirsin: **tutanak tut**, **uyar** ya da **göz yum**. Müdürü memnun tutup öğrencileri de fazla germeden haftayı bitirmen gerekiyor.
 
@@ -18,4 +18,4 @@ Yurtta olaylar çıkar (odada tost makinesi, koridorda maç, duvardan atlayan ö
 
 ## Çalıştırma
 
-Unity **6000.6.3f1** ile `kyk-guvenlik-unity` klasörünü aç, `Assets/Scenes/Yurt.unity` sahnesinde Play'e bas.
+Unity **6000.6.3f1** ile proje klasörünü aç, `Assets/Scenes/Yurt.unity` sahnesinde Play'e bas.
