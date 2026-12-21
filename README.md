@@ -20,4 +20,6 @@ Her gece bir **kontrol turu** var: anahtar destesini bul, sıradaki noktaları k
 
 ## Çalıştırma
 
-Unity **6000.6.3f1** ile proje klasörünü aç, `Assets/Scenes/AnaMenu.unity` sahnesinde Play'e bas. (`Yurt.unity` doğrudan açılırsa yeni bir hafta başlar.)
+**Oynamak için:** [Releases](https://github.com/ativanss/yurt-guvenligi-simulator/releases/latest) sayfasından `Yurt_Guvenligi_Simulator_Windows.zip` dosyasını indir, aç, `Yurt Guvenligi Simulator.exe` dosyasını çalıştır.
+
+**Projeyi açmak için:** Unity **6000.6.3f1** ile proje klasörünü aç, `Assets/Scenes/AnaMenu.unity` sahnesinde Play'e bas. (`Yurt.unity` doğrudan açılırsa yeni bir hafta başlar.)
