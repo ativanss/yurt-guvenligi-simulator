@@ -15,7 +15,7 @@ public class ArayuzYoneticisi : MonoBehaviour
 
     [Header("Üst bilgi")]
     public GameObject hud;
-    public Text gunYazisi, saatYazisi, geceYazisi, konumYazisi;
+    public Text gunYazisi, saatYazisi, geceYazisi, konumYazisi, gorevYazisi;
     public Image mudurCubugu, gerginlikCubugu, uyaniklikCubugu;
 
     [Header("Telsiz mesajları (eskiden yeniye)")]
@@ -35,6 +35,7 @@ public class ArayuzYoneticisi : MonoBehaviour
 
     [Header("Ekran dışı olay okları")]
     public Image[] oklar;
+    public Image gorevOku;
 
     public BekciKontrol bekci;
 
@@ -63,6 +64,7 @@ public class ArayuzYoneticisi : MonoBehaviour
         gunYazisi.text = OyunYoneticisi.Gunler[oyun.gece];
         geceYazisi.text = "Gece " + (oyun.gece + 1) + "/7";
         konumYazisi.text = bekci.Konum;
+        gorevYazisi.text = GorevYoneticisi.Instance.HudYazisi();
         mudurCubugu.fillAmount = oyun.mudur / 100f;
         gerginlikCubugu.fillAmount = oyun.gerginlik / 100f;
         uyaniklikCubugu.fillAmount = oyun.uyaniklik / 100f;
@@ -159,29 +161,35 @@ public class ArayuzYoneticisi : MonoBehaviour
     void OklariGuncelle()
     {
         var olaylar = OlayYoneticisi.Instance.aktifOlaylar;
-        Camera kamera = Camera.main;
 
         for (int i = 0; i < oklar.Length; i++)
         {
             if (i >= olaylar.Count)
-            {
                 oklar[i].gameObject.SetActive(false);
-                continue;
-            }
-
-            Vector3 v = kamera.WorldToViewportPoint(olaylar[i].balon.transform.position);
-            bool ekranda = v.x > 0.02f && v.x < 0.98f && v.y > 0.02f && v.y < 0.98f;
-            oklar[i].gameObject.SetActive(!ekranda);
-            if (ekranda) continue;
-
-            Vector2 yon = new Vector2(v.x - 0.5f, v.y - 0.5f);
-            Vector2 kenar = new Vector2(Mathf.Clamp(v.x, 0.04f, 0.96f), Mathf.Clamp(v.y, 0.07f, 0.8f));
-            RectTransform rt = oklar[i].rectTransform;
-            rt.anchorMin = kenar;
-            rt.anchorMax = kenar;
-            rt.anchoredPosition = Vector2.zero;
-            rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg);
-            oklar[i].color = olaylar[i].balon.color;
+            else
+                OkuYerlestir(oklar[i], olaylar[i].balon.transform.position, olaylar[i].balon.color);
         }
+
+        if (GorevYoneticisi.Instance.Tamamlandi)
+            gorevOku.gameObject.SetActive(false);
+        else
+            OkuYerlestir(gorevOku, GorevYoneticisi.Instance.HedefKonumu(), GorevYoneticisi.Mavi);
+    }
+
+    void OkuYerlestir(Image ok, Vector3 dunyaKonumu, Color renk)
+    {
+        Vector3 v = Camera.main.WorldToViewportPoint(dunyaKonumu);
+        bool ekranda = v.x > 0.02f && v.x < 0.98f && v.y > 0.02f && v.y < 0.98f;
+        ok.gameObject.SetActive(!ekranda);
+        if (ekranda) return;
+
+        Vector2 yon = new Vector2(v.x - 0.5f, v.y - 0.5f);
+        Vector2 kenar = new Vector2(Mathf.Clamp(v.x, 0.04f, 0.96f), Mathf.Clamp(v.y, 0.07f, 0.8f));
+        RectTransform rt = ok.rectTransform;
+        rt.anchorMin = kenar;
+        rt.anchorMax = kenar;
+        rt.anchoredPosition = Vector2.zero;
+        rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(yon.y, yon.x) * Mathf.Rad2Deg);
+        ok.color = renk;
     }
 }

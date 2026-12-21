@@ -29,6 +29,10 @@ public class BekciKontrol : MonoBehaviour
 
     bool cayIciyor, uyuyor;
     float caySayaci, uykuSayaci;
+    float itilmeSuresi, yavaslamaSuresi;
+    Vector2 itilmeHizi;
+
+    public bool Uyuyor => uyuyor;
 
     void Awake()
     {
@@ -113,8 +117,20 @@ public class BekciKontrol : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (itilmeSuresi > 0)
+        {
+            itilmeSuresi -= Time.fixedDeltaTime;
+            rb.linearVelocity = itilmeHizi;
+            return;
+        }
+
         float hiz = kosuyor ? kosmaHizi : yurumeHizi;
         if (OyunYoneticisi.Instance.uyaniklik < 15) hiz *= 0.75f;
+        if (yavaslamaSuresi > 0)
+        {
+            yavaslamaSuresi -= Time.fixedDeltaTime;
+            hiz *= 0.5f;
+        }
         rb.linearVelocity = hareket * hiz;
     }
 
@@ -142,7 +158,7 @@ public class BekciKontrol : MonoBehaviour
     void UyaniklikAzalt()
     {
         var oyun = OyunYoneticisi.Instance;
-        float tuketim = 0.5f + oyun.gece * 0.03f;
+        float tuketim = 1.6f + oyun.gece * 0.1f;
         if (kosuyor && hareket != Vector2.zero) tuketim *= 1.9f;
         oyun.uyaniklik -= tuketim * Time.deltaTime;
 
@@ -183,6 +199,12 @@ public class BekciKontrol : MonoBehaviour
             TutanakPaneli.Instance.Ac(olay);
             return;
         }
+        GorevNoktasi nokta = GorevYoneticisi.Instance.YakindakiNokta(transform.position);
+        if (nokta != null)
+        {
+            GorevYoneticisi.Instance.NoktayiKullan(nokta);
+            return;
+        }
         if (CaydanligaYakin())
         {
             caydanlik.Kullan(this);
@@ -196,7 +218,9 @@ public class BekciKontrol : MonoBehaviour
     {
         string yazi = "";
         Olay olay = OlayYoneticisi.Instance.EnYakinOlay(transform.position, etkilesimMesafesi);
+        GorevNoktasi nokta = GorevYoneticisi.Instance.YakindakiNokta(transform.position);
         if (olay != null) yazi = "[E] Müdahale et: " + olay.yer;
+        else if (nokta != null) yazi = "[E] " + nokta.gorevYazisi;
         else if (CaydanligaYakin()) yazi = "[E] Çay iç";
         else if (SigortayaYakin()) yazi = "[E] Sigortayı kaldır";
         ArayuzYoneticisi.Instance.IpucuYaz(yazi);
@@ -222,6 +246,17 @@ public class BekciKontrol : MonoBehaviour
         }
     }
 
+    public void It(Vector2 hiz)
+    {
+        itilmeHizi = hiz;
+        itilmeSuresi = 0.25f;
+    }
+
+    public void Yavasla(float sure)
+    {
+        yavaslamaSuresi = sure;
+    }
+
     public void CayIcmeyeBasla()
     {
         cayIciyor = true;
@@ -239,6 +274,9 @@ public class BekciKontrol : MonoBehaviour
     {
         Isinla(konum);
         cayIciyor = false;
+        itilmeSuresi = 0;
+        yavaslamaSuresi = 0;
+        rb.linearVelocity = Vector2.zero;
         UyandirHemen();
         sr.sprite = yurumeKareleri[0];
         fener.transform.rotation = Quaternion.identity;

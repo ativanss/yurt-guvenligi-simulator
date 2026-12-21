@@ -20,6 +20,9 @@ public class OlayYoneticisi : MonoBehaviour
 
     public Sigorta sigorta;
     public Sprite[] ogrenciSpritelari;
+    public GameObject kirikCamPrefabi;
+
+    List<GameObject> camlar = new List<GameObject>();
 
     [HideInInspector] public List<Olay> aktifOlaylar = new List<Olay>();
 
@@ -198,6 +201,9 @@ public class OlayYoneticisi : MonoBehaviour
             olay.hiz = (15 + (oyun.gece + 1) * 1.6f) / 16f;
             float uzunluk = Vector3.Distance(konum, olay.yol[0]) + Vector3.Distance(olay.yol[0], olay.yol[1]) + Vector3.Distance(olay.yol[1], olay.yol[2]);
             olay.toplamSure = uzunluk / olay.hiz + 1.2f;
+
+            Vector3 camKonumu = Vector3.Lerp(konum, olay.yol[0], Random.Range(0.3f, 0.7f));
+            camlar.Add(Instantiate(kirikCamPrefabi, camKonumu, Quaternion.identity, transform));
         }
         olay.kalanSure = olay.toplamSure;
         aktifOlaylar.Add(olay);
@@ -250,7 +256,7 @@ public class OlayYoneticisi : MonoBehaviour
 
     public void TekrarPlanla(OlayTuru tur, Transform oda)
     {
-        planliIsler.Add(new PlanliIs { zaman = OyunYoneticisi.Instance.geceZamani + Random.Range(35f, 60f), tur = tur, oda = oda });
+        planliIsler.Add(new PlanliIs { zaman = OyunYoneticisi.Instance.geceZamani + Random.Range(18f, 30f), tur = tur, oda = oda });
     }
 
     public void MudurDuyduPlanla()
@@ -279,6 +285,9 @@ public class OlayYoneticisi : MonoBehaviour
         foreach (Olay o in aktifOlaylar)
             Destroy(o.gameObject);
         aktifOlaylar.Clear();
+        foreach (GameObject cam in camlar)
+            Destroy(cam);
+        camlar.Clear();
         planliIsler.Clear();
         dogmaSayaci = 5;
     }

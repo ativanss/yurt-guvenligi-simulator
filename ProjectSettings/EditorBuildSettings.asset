@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/AnaMenu.unity
+    guid: d3fb4d7248969e0408ed61e98bb9018f
+  - enabled: 1
     path: Assets/Scenes/Yurt.unity
     guid: 9e4c1688d9efc5245b368a65675bfd7e
   m_configObjects:

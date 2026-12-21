@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class OyunYoneticisi : MonoBehaviour
 {
     public static OyunYoneticisi Instance;
+    public static bool devamEdilecek;
 
     public enum Durum { Menu, Giris, Oynaniyor, Panel, Mola, Rapor, Bitti }
     public Durum durum = Durum.Menu;
@@ -11,6 +13,9 @@ public class OyunYoneticisi : MonoBehaviour
     public BekciKontrol bekci;
     public Transform bekciBaslangic;
     public Sigorta sigorta;
+    public MudurDevriye mudurKarakteri;
+    public Kopek kopek;
+    public Sepet[] sepetler;
 
     [Header("Göstergeler (0-100)")]
     public float mudur = 60;
@@ -27,7 +32,7 @@ public class OyunYoneticisi : MonoBehaviour
 
     public bool catiIpucuVerildi;
 
-    const float GeceSuresi = 300f;
+    const float GeceSuresi = 90f;
     const float Baslangic = 22 * 60;
     const float Bitis = 30 * 60;
     const float SokagaCikma = 23 * 60;
@@ -56,7 +61,8 @@ public class OyunYoneticisi : MonoBehaviour
 
     void Start()
     {
-        AnaMenu();
+        if (devamEdilecek && PlayerPrefs.HasKey("kayitGece")) DevamEt();
+        else YeniOyun();
     }
 
     void Update()
@@ -108,28 +114,7 @@ public class OyunYoneticisi : MonoBehaviour
 
     public void AnaMenu()
     {
-        durum = Durum.Menu;
-        OlayYoneticisi.Instance.HepsiniTemizle();
-        bekci.Sifirla(bekciBaslangic.position);
-        ArayuzYoneticisi.Instance.HudGoster(false);
-
-        string metin = "Saat 22:00. Fenerini al, kulübeden çık. Tost makineleri, duvardan atlayanlar, " +
-                       "çatıda sigara içenler, turnikeden sızan misafirler… Yedi gece boyunca müdürü " +
-                       "memnun et ama öğrencileri de küstürme.\n\n" +
-                       "<b>Müdür</b> sıfıra inerse kovulursun.\n" +
-                       "<b>Gerginlik</b> dolarsa toplu dilekçe gelir.\n" +
-                       "<b>Uyanıklık</b> biterse uyuyakalırsın. Kulübede çay var.";
-
-        if (PlayerPrefs.HasKey("kayitGece"))
-        {
-            string gun = Gunler[PlayerPrefs.GetInt("kayitGece")];
-            ArayuzYoneticisi.Instance.EkranGoster("Yurt Güvenliği Simulator", metin,
-                "Devam et: " + gun + " gecesi", DevamEt, "Yeni hafta", YeniOyun);
-        }
-        else
-        {
-            ArayuzYoneticisi.Instance.EkranGoster("Yurt Güvenliği Simulator", metin, "Vardiyaya başla", YeniOyun);
-        }
+        SceneManager.LoadScene("AnaMenu");
     }
 
     public void YeniOyun()
@@ -170,6 +155,11 @@ public class OyunYoneticisi : MonoBehaviour
         OlayYoneticisi.Instance.HepsiniTemizle();
         sigorta.Duzelt(false);
         bekci.Sifirla(bekciBaslangic.position);
+        GorevYoneticisi.Instance.GeceyiHazirla(gece);
+        mudurKarakteri.Sifirla(gece);
+        kopek.Sifirla();
+        foreach (Sepet sepet in sepetler)
+            sepet.Sifirla();
         ArayuzYoneticisi.Instance.KayitTemizle();
         ArayuzYoneticisi.Instance.HudGoster(true);
         durum = Durum.Giris;
@@ -177,7 +167,9 @@ public class OyunYoneticisi : MonoBehaviour
         string metin = girisYazilari[gece];
         if (gece == 0)
             metin += "\n\nİpucu: Ünlemler olay yeri; ekran dışındaysa kenarda ok çıkar. " +
-                     "Kulübedeki çaydanlıktan E ile çay içersin. 23:00'te ana kapı kilitlenir.";
+                     "Mavi işaret gece turunun sıradaki hedefi. Kulübedeki çaydanlıktan E ile çay içersin.";
+        else if (gece == mudurKarakteri.ilkGece - 1)
+            metin += "\n\nBu geceden itibaren müdür koridorlarda devriye geziyor. Uyuma, olayları ondan önce yakala.";
 
         ArayuzYoneticisi.Instance.EkranGoster(Gunler[gece] + " gecesi", "Gece " + (gece + 1) + " / 7 · 22:00\n\n" + metin,
             "Kulübeden çık", GeceyiBaslat);
@@ -204,6 +196,13 @@ public class OyunYoneticisi : MonoBehaviour
 
     void GeceyiBitir()
     {
+        bool turTamam = GorevYoneticisi.Instance.Tamamlandi;
+        if (!turTamam)
+        {
+            DegerEkle(-12, 0);
+            if (durum == Durum.Bitti) return;
+        }
+
         durum = Durum.Rapor;
         OlayYoneticisi.Instance.HepsiniTemizle();
         topTutanak += tutanak; topUyari += uyari; topGozYum += gozYum; topKacan += kacan;
@@ -223,7 +222,8 @@ public class OyunYoneticisi : MonoBehaviour
                        "Göz yumulan: " + gozYum + "\n" +
                        "Kaçırılan olay: " + kacan + "\n" +
                        "Müdür memnuniyeti: " + Mathf.RoundToInt(mudur) + " / 100\n" +
-                       "Öğrenci gerginliği: " + Mathf.RoundToInt(gerginlik) + " / 100\n\n" +
+                       "Öğrenci gerginliği: " + Mathf.RoundToInt(gerginlik) + " / 100\n" +
+                       "Gece turu: " + (turTamam ? "tamamlandı" : "yarım kaldı (Müdür −12)") + "\n\n" +
                        "<b>Müdür:</b> " + mudurSozu + "\n" + ogrenciNotu;
 
         if (sonGece)
